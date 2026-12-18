@@ -55,12 +55,21 @@
 #define MODULE_PARAM_PREFIX "rcupdate."
 
 #ifndef CONFIG_TINY_RCU
-module_param(rcu_expedited, int, 0444);
-module_param(rcu_normal, int, 0444);
+module_param(rcu_expedited, int, 0644);
+module_param(rcu_normal, int, 0644);
 static int rcu_normal_after_boot = IS_ENABLED(CONFIG_PREEMPT_RT);
 #if !defined(CONFIG_PREEMPT_RT) || defined(CONFIG_NO_HZ_FULL)
 module_param(rcu_normal_after_boot, int, 0444);
 #endif
+
+/* Boot biter bitmez expedited RCU'yu kapatıp oyunlardaki micro-stutter'ı engeller */
+static int __init rcu_disable_expedited_after_boot(void)
+{
+	rcu_expedited = 0;
+	pr_info("RCU: Expedited mode disabled after boot\n");
+	return 0;
+}
+late_initcall(rcu_disable_expedited_after_boot);
 #endif /* #ifndef CONFIG_TINY_RCU */
 
 #ifdef CONFIG_DEBUG_LOCK_ALLOC
