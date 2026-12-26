@@ -220,9 +220,21 @@ int irq_do_set_affinity(struct irq_data *data, const struct cpumask *mask,
 
 	static DEFINE_RAW_SPINLOCK(tmp_mask_lock);
 	static struct cpumask tmp_mask;
+	static struct cpumask net_mask;
 
 	if (!chip || !chip->irq_set_affinity)
 		return -EINVAL;
+
+	/* Termux çıktısında yakaladığımız wlan (Data Path) ve ipa kesmelerini CPU2 ve CPU3'e kovala */
+	if (desc->action && desc->action->name) {
+		const char *n = desc->action->name;
+		if (strstr(n, "wlan") || strstr(n, "ipa")) {
+			cpumask_clear(&net_mask);
+			cpumask_set_cpu(2, &net_mask);
+			cpumask_set_cpu(3, &net_mask);
+			mask = &net_mask;
+		}
+	}
 
 	raw_spin_lock(&tmp_mask_lock);
 	/*
