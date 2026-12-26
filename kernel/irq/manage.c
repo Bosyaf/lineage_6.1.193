@@ -216,7 +216,6 @@ int irq_do_set_affinity(struct irq_data *data, const struct cpumask *mask,
 	struct irq_desc *desc = irq_data_to_desc(data);
 	struct irq_chip *chip = irq_data_get_irq_chip(data);
 	const struct cpumask  *prog_mask;
-	static struct cpumask net_mask;
 	int ret;
 
 	static DEFINE_RAW_SPINLOCK(tmp_mask_lock);
@@ -225,23 +224,7 @@ int irq_do_set_affinity(struct irq_data *data, const struct cpumask *mask,
 	if (!chip || !chip->irq_set_affinity)
 		return -EINVAL;
 
-	/* Termux çıktısında yakaladığımız wlan ve ipa kesmelerini zorla CPU2 ve CPU3'e kilitle */
-	if (desc->action && desc->action->name) {
-		const char *n = desc->action->name;
-		if (strstr(n, "wlan") || strstr(n, "ipa")) {
-			cpumask_clear(&net_mask);
-			if (cpu_online(2))
-				cpumask_set_cpu(2, &net_mask);
-			if (cpu_online(3))
-				cpumask_set_cpu(3, &net_mask);
-
-			if (!cpumask_empty(&net_mask)) {
-				irqd_clear(data, IRQD_AFFINITY_MANAGED);
-				mask = &net_mask;
-				force = true; /* Tüm Qualcomm kısıtlamalarını bypass et */
-			}
-		}
-	}
+	raw_spin_lock(&tmp_mask_lock);
 	/*
 	 * If this is a managed interrupt and housekeeping is enabled on
 	 * it check whether the requested affinity mask intersects with
