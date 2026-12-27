@@ -7517,10 +7517,10 @@ CONFIG_OPLUS_FEATURE_GAME_OPT=y
 # CONFIG_OPLUS_UAG_AMU_AWARE is not set
 
 # Multi-Level Target Loads
-# CONFIG_OPLUS_MULTI_LV_TL is not set
+CONFIG_OPLUS_MULTI_LV_TL=y
 
 # disabled
 
 # UAG Soft Frequency Limit
-CONFIG_OPLUS_UAG_SOFT_LIMIT=y
+# CONFIG_OPLUS_UAG_SOFT_LIMIT is not set
 
